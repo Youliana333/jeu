@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course musicale — Французский язык, 6 класс</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: #2d1b4e;
+}
+
+.screen { display: none; min-height: 100vh; padding: 20px; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== СТАРТОВЫЙ ЭКРАН ===== */
+#startScreen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+}
+
+.title-container {
+  background: rgba(255,255,255,0.95);
+  border-radius: 30px;
+  padding: 40px 30px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.game-title {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, #e91e63, #9c27b0, #673ab7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+
+.game-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  color: #6a1b9a;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+.game-info {
+  background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+  border-radius: 15px;
+  padding: 15px;
+  margin: 15px 0;
+  font-size: 0.95rem;
+}
+
+.game-info p { margin: 5px 0; }
+
+.nickname-input {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 1.1rem;
+  border: 3px solid #ce93d8;
+  border-radius: 15px;
+  margin: 15px 0;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.nickname-input:focus { border-color: #9c27b0; }
+
+.btn {
+  padding: 15px 30px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  margin: 8px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary {
+  background: linear-gradient(135deg, #e91e63, #9c27b0);
+  color: white;
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, #7e57c2, #5e35b1);
+  color: white;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #66bb6a, #43a047);
+  color: white;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #ffa726, #fb8c00);
+  color: white;
+}
+
+.btn-small { padding: 10px 20px; font-size: 0.9rem; }
+
+.mode-selector {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.mode-btn {
+  padding: 12px 20px;
+  background: white;
+  border: 3px solid #ce93d8;
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.mode-btn.active {
+  background: linear-gradient(135deg, #e91e63, #9c27b0);
+  color: white;
+  border-color: #9c27b0;
+}
+
+/* ===== МУЗЫКАЛЬНЫЕ НОТЫ ФОН ===== */
+.music-notes {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.floating-note {
+  position: absolute;
+  font-size: 2rem;
+  opacity: 0.3;
+  animation: floatNote 15s infinite linear;
+}
+
+@keyframes floatNote {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.3; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+/* ===== ИГРОВОЙ ЭКРАН ===== */
+#gameScreen { padding: 10px; }
+
+.game-header {
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.stat-box {
+  text-align: center;
+  padding: 8px;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #6a1b9a;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #4a148c;
+}
+
+.timer-value { color: #e91e63; }
+.streak-value { color: #ff9800; }
+
+/* Трасса */
+.track-container {
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.track {
+  position: relative;
+  height: 100px;
+  background: linear-gradient(180deg, #f3e5f5 0%, #e1bee7 50%, #f3e5f5 100%);
+  border-radius: 15px;
+  border: 3px solid #ce93d8;
+}
+
+.track-lines {
+  position: absolute;
+  top: 50%;
+  left: 0; right: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #9c27b0 0, #9c27b0 20px, transparent 20px, transparent 40px);
+  transform: translateY(-50%);
+}
+
+.finish-line {
+  position: absolute;
+  right: 20px;
+  top: 0; bottom: 0;
+  width: 30px;
+  background: repeating-linear-gradient(180deg, #000 0, #000 10px, #fff 10px, #fff 20px);
+  border-radius: 3px;
+}
+
+.finish-label {
+  position: absolute;
+  right: 15px;
+  top: -25px;
+  font-weight: 900;
+  color: #e91e63;
+  font-size: 0.9rem;
+}
+
+.player-note {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  font-size: 3rem;
+  transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  z-index: 5;
+}
+
+.player-note.boost {
+  animation: boostPulse 0.5s ease;
+}
+
+@keyframes boostPulse {
+  0%, 100% { transform: translateY(-50%) scale(1); }
+  50% { transform: translateY(-50%) scale(1.3); }
+}
+
+.progress-bar {
+  position: absolute;
+  bottom: 5px;
+  left: 10px;
+  right: 60px;
+  height: 8px;
+  background: rgba(156, 39, 176, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #e91e63, #9c27b0);
+  border-radius: 4px;
+  transition: width 0.6s ease;
+  width: 0%;
+}
+
+/* Карточка задания */
+.question-card {
+  background: rgba(255,255,255,0.98);
+  border-radius: 25px;
+  padding: 25px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.question-type {
+  display: inline-block;
+  background: linear-gradient(135deg, #e91e63, #9c27b0);
+  color: white;
+  padding: 5px 15px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+}
+
+.question-text {
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  font-weight: 600;
+  color: #2d1b4e;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.question-text .blank {
+  display: inline-block;
+  min-width: 100px;
+  border-bottom: 3px solid #9c27b0;
+  margin: 0 5px;
+  text-align: center;
+  color: #e91e63;
+  font-weight: 700;
+}
+
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.answer-btn {
+  padding: 15px 20px;
+  background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+  border: 3px solid transparent;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.2s;
+  color: #2d1b4e;
+}
+
+.answer-btn:hover:not(:disabled) {
+  border-color: #9c27b0;
+  transform: translateX(5px);
+}
+
+.answer-btn.correct {
+  background: linear-gradient(135deg, #66bb6a, #43a047);
+  color: white;
+  border-color: #2e7d32;
+  animation: correctPulse 0.5s ease;
+}
+
+.answer-btn.wrong {
+  background: linear-gradient(135deg, #ef5350, #e53935);
+  color: white;
+  border-color: #c62828;
+}
+
+@keyframes correctPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.game-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+/* ===== ЭКРАН РЕЗУЛЬТАТА ===== */
+#resultScreen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.result-container {
+  background: rgba(255,255,255,0.98);
+  border-radius: 30px;
+  padding: 40px 30px;
+  max-width: 600px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.result-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #e91e63, #9c27b0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 20px;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.result-stat {
+  background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+  border-radius: 15px;
+  padding: 15px;
+}
+
+.result-stat-label {
+  font-size: 0.8rem;
+  color: #6a1b9a;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.result-stat-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #4a148c;
+  margin-top: 5px;
+}
+
+.new-record {
+  background: linear-gradient(135deg, #ffd54f, #ffb300);
+  border-radius: 15px;
+  padding: 15px;
+  margin: 15px 0;
+  font-weight: 700;
+  color: #5d4037;
+  animation: recordPulse 1s ease infinite;
+}
+
+@keyframes recordPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* ===== РЕЙТИНГ ===== */
+#ratingScreen {
+  align-items: center;
+  padding: 20px;
+}
+
+.rating-container {
+  background: rgba(255,255,255,0.98);
+  border-radius: 25px;
+  padding: 30px 20px;
+  max-width: 700px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.rating-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #4a148c;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.rating-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rating-table th {
+  background: linear-gradient(135deg, #e91e63, #9c27b0);
+  color: white;
+  padding: 12px 8px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.rating-table th:first-child { border-radius: 10px 0 0 0; }
+.rating-table th:last-child { border-radius: 0 10px 0 0; }
+
+.rating-table td {
+  padding: 12px 8px;
+  text-align: center;
+  border-bottom: 1px solid #f3e5f5;
+  font-weight: 600;
+}
+
+.rating-table tr:nth-child(even) { background: #faf5ff; }
+
+.rating-table tr.top-1 td { background: linear-gradient(135deg, #ffd54f, #ffb300); color: #5d4037; }
+.rating-table tr.top-2 td { background: linear-gradient(135deg, #e0e0e0, #bdbdbd); color: #424242; }
+.rating-table tr.top-3 td { background: linear-gradient(135deg, #ffab91, #ff8a65); color: #5d4037; }
+
+.rating-table tr.current-player {
+  background: #e1bee7 !important;
+  font-weight: 900;
+}
+
+.medal { font-size: 1.5rem; }
+
+/* ===== РАБОТА НАД ОШИБКАМИ ===== */
+#errorsScreen {
+  align-items: center;
+  padding: 20px;
+}
+
+.errors-container {
+  background: rgba(255,255,255,0.98);
+  border-radius: 25px;
+  padding: 30px 20px;
+  max-width: 700px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.error-item {
+  background: linear-gradient(135deg, #ffebee, #ffcdd2);
+  border-left: 5px solid #e53935;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 15px 0;
+}
+
+.error-question { font-weight: 700; margin-bottom: 10px; }
+.error-your-answer { color: #c62828; text-decoration: line-through; }
+.error-correct { color: #2e7d32; font-weight: 700; }
+.error-explanation {
+  background: white;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+/* ===== ОБРАТНЫЙ ОТСЧЁТ ===== */
+#countdownScreen {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.countdown-number {
+  font-size: clamp(6rem, 20vw, 12rem);
+  font-weight: 900;
+  color: white;
+  text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  animation: countPop 0.8s ease;
+}
+
+@keyframes countPop {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* ===== МОДАЛЬНЫЕ ОКНА ===== */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.active { display: flex; }
+
+.modal-content {
+  background: white;
+  border-radius: 25px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #4a148c;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 600px) {
+  .game-header {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 10px;
+  }
+  .stat-value { font-size: 1.2rem; }
+  .question-card { padding: 15px; }
+  .answer-btn { padding: 12px 15px; font-size: 0.95rem; }
+  .btn { padding: 12px 20px; font-size: 0.95rem; }
+  .track { height: 80px; }
+  .player-note { font-size: 2.2rem; }
+}
+
+@media (max-width: 400px) {
+  .game-header { grid-template-columns: repeat(2, 1fr); }
+  .result-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ===== АНИМАЦИИ ===== */
+.fade-in { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.shake { animation: shake 0.4s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+/* Уменьшение анимаций */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.hidden { display: none !important; }
+
+/* Конфетти */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  z-index: 50;
+  animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* Звук индикатор */
+.sound-toggle {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: rgba(255,255,255,0.9);
+  border: none;
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  font-size: 1.3rem;
+  cursor: pointer;
+  z-index: 50;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+<body>
+
+<button class="sound-toggle" id="soundToggle" title="Звук вкл/выкл">🔊</button>
+
+<!-- Фоновые ноты -->
+<div class="music-notes" id="musicNotes"></div>
+
+<!-- ===== СТАРТОВЫЙ ЭКРАН ===== -->
+<div class="screen active" id="startScreen">
+  <div class="title-container fade-in">
+    <div class="game-title">🎵 Course musicale 🎵</div>
+    <div class="game-subtitle">Ouvre tes oreilles ! — Question de style</div>
+    
+    <div class="game-info">
+      <p>📚 <b>Предмет:</b> Французский язык, 6 класс</p>
+      <p>🎯 <b>Тема:</b> Музыкальные стили и предпочтения</p>
+      <p>⏱️ <b>Время гонки:</b> 2 минуты</p>
+      <p>🏆 <b>Цель:</b> Набрать максимум баллов!</p>
+    </div>
+
+    <input type="text" class="nickname-input" id="nicknameInput" placeholder="Твой игровой псевдоним" maxlength="15">
+
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="race">🏁 Гонка</button>
+      <button class="mode-btn" data-mode="training">🎓 Тренировка</button>
+      <button class="mode-btn" data-mode="errors">🔍 Работа над ошибками</button>
+    </div>
+
+    <div style="margin-top: 15px;">
+      <button class="btn btn-primary" id="startBtn">▶ Начать гонку</button>
+    </div>
+    
+    <div style="margin-top: 10px;">
+      <button class="btn btn-secondary btn-small" id="ratingBtn">🏆 Рейтинг</button>
+      <button class="btn btn-secondary btn-small" id="helpBtn">❓ Как играть</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ОБРАТНЫЙ ОТСЧЁТ ===== -->
+<div class="screen" id="countdownScreen">
+  <div class="countdown-number" id="countdownNumber">3</div>
+</div>
+
+<!-- ===== ИГРОВОЙ ЭКРАН ===== -->
+<div class="screen" id="gameScreen">
+  <div class="game-header">
+    <div class="stat-box">
+      <div class="stat-label">⏱ Время</div>
+      <div class="stat-value timer-value" id="timerDisplay">2:00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">⭐ Баллы</div>
+      <div class="stat-value" id="scoreDisplay">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">✓ Верно</div>
+      <div class="stat-value" id="correctDisplay">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">🔥 Серия</div>
+      <div class="stat-value streak-value" id="streakDisplay">0</div>
+    </div>
+  </div>
+
+  <div class="track-container">
+    <div class="finish-label">🏁 FINISH</div>
+    <div class="track">
+      <div class="track-lines"></div>
+      <div class="finish-line"></div>
+      <div class="player-note" id="playerNote">🎵</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-card fade-in" id="questionCard">
+    <span class="question-type" id="questionType">Задание</span>
+    <div class="question-text" id="questionText"></div>
+    <div class="answers-grid" id="answersGrid"></div>
+    <div class="game-controls">
+      <button class="btn btn-warning btn-small" id="skipBtn">⏭ Пропустить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ЭКРАН РЕЗУЛЬТАТА ===== -->
+<div class="screen" id="resultScreen">
+  <div class="result-container fade-in">
+    <div class="result-title" id="resultTitle">🎉 Гонка завершена!</div>
+    
+    <div class="new-record hidden" id="newRecord">
+      🏆 НОВЫЙ ЛИЧНЫЙ РЕКОРД! 🏆
+    </div>
+
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="result-stat-label">Баллы</div>
+        <div class="result-stat-value" id="finalScore">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Выполнено</div>
+        <div class="result-stat-value" id="finalTotal">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Верно</div>
+        <div class="result-stat-value" id="finalCorrect">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Ошибки</div>
+        <div class="result-stat-value" id="finalWrong">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Пропуски</div>
+        <div class="result-stat-value" id="finalSkipped">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Точность</div>
+        <div class="result-stat-value" id="finalAccuracy">0%</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Лучшая серия</div>
+        <div class="result-stat-value" id="finalStreak">0</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-label">Место</div>
+        <div class="result-stat-value" id="finalPlace">-</div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px;">
+      <button class="btn btn-primary" id="playAgainBtn">🔄 Ещё гонка</button>
+      <button class="btn btn-warning" id="workErrorsBtn">🔍 Работа над ошибками</button>
+      <button class="btn btn-secondary" id="viewRatingBtn">🏆 Рейтинг</button>
+      <button class="btn btn-secondary" id="toMenuBtn">🏠 В меню</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== РЕЙТИНГ ===== -->
+<div class="screen" id="ratingScreen">
+  <div class="rating-container fade-in">
+    <div class="rating-title">🏆 Рейтинг класса 🏆</div>
+    <div id="ratingContent"></div>
+    <div style="text-align: center; margin-top: 20px;">
+      <button class="btn btn-secondary" id="backToMenuBtn">🏠 В меню</button>
+      <button class="btn btn-warning btn-small" id="clearRatingBtn">🗑 Очистить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== РАБОТА НАД ОШИБКАМИ ===== -->
+<div class="screen" id="errorsScreen">
+  <div class="errors-container fade-in">
+    <div class="rating-title">🔍 Работа над ошибками</div>
+    <div id="errorsContent"></div>
+    <div style="text-align: center; margin-top: 20px;">
+      <button class="btn btn-secondary" id="backFromErrorsBtn">🏠 В меню</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== МОДАЛКА "КАК ИГРАТЬ" ===== -->
+<div class="modal" id="helpModal">
+  <div class="modal-content">
+    <div class="modal-title">❓ Как играть</div>
+    <div style="line-height: 1.6;">
+      <p><b>🎯 Цель:</b> Набрать как можно больше баллов за 2 минуты!</p>
+      <p style="margin-top: 10px;"><b>📝 Задания:</b> Отвечай на вопросы о музыкальных стилях и выражениях предпочтений на французском языке.</p>
+      <p style="margin-top: 10px;"><b>⭐ Баллы:</b></p>
+      <ul style="margin-left: 20px;">
+        <li>Правильный ответ: <b>+100 баллов</b></li>
+        <li>3 подряд: <b>+50 бонус</b></li>
+        <li>5 подряд: <b>+100 бонус</b></li>
+        <li>10 подряд: <b>+200 бонус</b></li>
+      </ul>
+      <p style="margin-top: 10px;"><b>🎵 Нота-персонаж</b> движется вперёд за каждый правильный ответ!</p>
+      <p style="margin-top: 10px;"><b>🔍 Работа над ошибками:</b> После гонки можно разобрать все ошибки с объяснениями.</p>
+    </div>
+    <div style="text-align: center; margin-top: 20px;">
+      <button class="btn btn-primary" id="closeHelpBtn">Понятно!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== БАНК ЗАДАНИЙ =====
+const questionBank = [
+  // === ТИП 1: ВЫБОР ПРАВИЛЬНОГО ВЫРАЖЕНИЯ ПREFERENCES ===
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 1,
+    question: "Alban: « Ma musique préférée, c'est le reggae. Je ___ le reggae ! »",
+    answers: ["adore", "déteste", "ai horreur de", "n'aime pas"],
+    correct: 0,
+    explanation: "Alban aime le reggae, donc il utilise une expression positive : 'j'adore'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 1,
+    question: "Oriane : « J'___ le bruit ! Je mets jamais la musique trop fort. »",
+    answers: ["adore", "aime", "ai horreur de", "suis fan de"],
+    correct: 2,
+    explanation: "Oriane n'aime pas le bruit, donc elle dit 'j'ai horreur de'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 1,
+    question: "Sara : « J'___ le rock des années 60. C'est ma musique préférée ! »",
+    answers: ["déteste", "ai horreur de", "n'aime pas", "adore"],
+    correct: 3,
+    explanation: "Sara aime le rock, donc elle utilise 'j'adore'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 1,
+    question: "Timothée : « Je ___ du R&B, du rap, de la variété. »",
+    answers: ["ai horreur", "déteste", "écoute un peu de tout", "n'aime pas"],
+    correct: 2,
+    explanation: "Timothée écoute plusieurs styles, donc 'j'écoute un peu de tout'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 2,
+    question: "Quelle expression est la PLUS FORTE pour dire que tu aimes quelque chose ?",
+    answers: ["J'aime bien", "J'aime", "J'aime beaucoup", "J'adore / Je suis fan de"],
+    correct: 3,
+    explanation: "'J'adore' et 'Je suis fan de' sont les expressions les plus fortes."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 2,
+    question: "Quelle expression est la PLUS FORTE pour dire que tu n'aimes PAS quelque chose ?",
+    answers: ["Je n'aime pas beaucoup", "Je n'aime pas", "Je n'aime pas du tout", "J'ai horreur de / Je déteste"],
+    correct: 3,
+    explanation: "'J'ai horreur de' et 'Je déteste' sont les expressions les plus fortes."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 1,
+    question: "« Je ___ fan de cette chanteuse ! » — Quelle préposition manque ?",
+    answers: ["de", "à", "en", "suis"],
+    correct: 3,
+    explanation: "On dit 'Je suis fan de...' — il faut le verbe 'suis'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 2,
+    question: "« Ma musique préférée, c'est ___ » — choisis la bonne forme :",
+    answers: ["le reggae", "la reggae", "un reggae", "des reggae"],
+    correct: 0,
+    explanation: "'Reggae' est masculin : 'le reggae'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 2,
+    question: "« J'aime ___ musique classique. » — Quel article ?",
+    answers: ["le", "la", "un", "des"],
+    correct: 1,
+    explanation: "'Musique' est féminin : 'la musique classique'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 1,
+    question: "Oriane : « Quand je suis fatiguée, j'écoute plutôt ___ : pour danser. »",
+    answers: ["du blues", "du hard-rock", "de la pop", "de la musique classique"],
+    correct: 2,
+    explanation: "Dans le dialogue, Oriane écoute de la pop pour danser."
+  },
+
+  // === ТИП 2: CONSTRUCTION « ÇA + VERBE » ===
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 1,
+    question: "Alban : « Le reggae, ça me ___ ! » (dans le bus, dans le bain)",
+    answers: ["énerve", "relaxe", "déconcentre", "ennuie"],
+    correct: 1,
+    explanation: "Le reggae relaxe Alban : 'Ça me relaxe !'"
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 1,
+    question: "Oriane : « Le hard-rock, ça me ___ ! » (quand elle se fâche)",
+    answers: ["relaxe", "calme", "donne de l'énergie", "déconcentre"],
+    correct: 1,
+    explanation: "Le hard-rock calme Oriane quand elle est fâchée."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 1,
+    question: "Timothée : « La musique, ça me ___ de l'énergie quand je fais du sport ! »",
+    answers: ["calme", "donne", "relaxe", "ennuie"],
+    correct: 1,
+    explanation: "La musique donne de l'énergie à Timothée."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 1,
+    question: "Timothée : « Écouter de la musique quand je fais mes devoirs, ça me ___ ! »",
+    answers: ["relaxe", "calme", "déconcentre", "passionne"],
+    correct: 2,
+    explanation: "Timothée ne peut pas se concentrer avec de la musique : 'ça me déconcentre'."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 2,
+    question: "« La musique classique, ça me ___ pour m'endormir. » (Sara)",
+    answers: ["énerve", "déconcentre", "calme", "donne de l'énergie"],
+    correct: 2,
+    explanation: "Sara écoute des mélodies calmes pour s'endormir."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 2,
+    question: "« Le rock, ça me ___ pour me réveiller ! » (Sara)",
+    answers: ["endort", "calme", "énerve", "donne de l'énergie"],
+    correct: 3,
+    explanation: "Sara préfère le rock pour se réveiller : ça lui donne de l'énergie."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 2,
+    question: "Quelle phrase est CORRECTE ?",
+    answers: [
+      "Ça me passionne, la musique.",
+      "Ça me passionne la musique.",
+      "La musique ça me passionnes.",
+      "Ça me passions la musique."
+    ],
+    correct: 0,
+    explanation: "On peut dire 'Ça me passionne, la musique' avec une virgule."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 2,
+    question: "« La musique, c'est ___ ! » (avec ça + être)",
+    answers: ["passionnante", "passionnant", "passionnants", "passionnantes"],
+    correct: 1,
+    explanation: "Avec 'c'est', on utilise le masculin singulier : 'passionnant'."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 3,
+    question: "« La musique, ça ___ mon père. » (devant une voyelle)",
+    answers: ["énerve", "enerve", "m'énerve", "énerves"],
+    correct: 2,
+    explanation: "Devant une voyelle, 'ça' devient 'ç' : 'Ça énerve' mais avec COI : 'ça m'énerve'."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 2,
+    question: "Quelle expression N'APPARAÎT PAS dans le dialogue ?",
+    answers: ["Ça me relaxe !", "Ça m'ennuie !", "Ça me calme !", "Ça me déconcentre !"],
+    correct: 1,
+    explanation: "'Ça m'ennuie' n'est pas dans le dialogue des ados."
+  },
+
+  // === ТИП 3: НАЗВАНИЯ МУЗЫКАЛЬНЫХ СТИЛЕЙ ===
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 1,
+    question: "Comment dit-on « рэп » en français ?",
+    answers: ["le rape", "le rap", "la rap", "le reupe"],
+    correct: 1,
+    explanation: "En français : 'le rap' (masculin)."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 1,
+    question: "Comment dit-on « техно » en français ?",
+    answers: ["le techno", "la techno", "un techno", "techno"],
+    correct: 1,
+    explanation: "En français : 'la techno' (féminin)."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 1,
+    question: "Comment dit-on « классическая музыка » en français ?",
+    answers: ["la musique classique", "le musique classique", "la classique musique", "musique le classique"],
+    correct: 0,
+    explanation: "'Musique' est féminin : 'la musique classique'."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 1,
+    question: "Comment dit-on « variété » (поп-музыка, эстрада) en français ?",
+    answers: ["la variété", "le variété", "une variété", "variété"],
+    correct: 0,
+    explanation: "'Variété' est féminin : 'la variété'."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 2,
+    question: "Quel style de musique Alban écoute-t-il dans le bain ?",
+    answers: ["le rock", "le reggae", "la techno", "le rap"],
+    correct: 1,
+    explanation: "Alban écoute le reggae pour se relaxer."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 2,
+    question: "Quel instrument Sara joue-t-elle ?",
+    answers: ["la guitare", "le violon", "le violoncelle", "la batterie"],
+    correct: 2,
+    explanation: "Sara joue du violoncelle."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 2,
+    question: "Oriane écoute du ___ quand elle est fatiguée, pour danser.",
+    answers: ["blues", "hard-rock", "pop", "reggae"],
+    correct: 2,
+    explanation: "Oriane écoute de la pop pour danser."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 2,
+    question: "Quel style vient de l'anglais selon le manuel ?",
+    answers: ["la musique classique", "la variété", "le blues, le rock, le rap", "la chanson française"],
+    correct: 2,
+    explanation: "Beaucoup de noms de styles viennent de l'anglais : blues, rock, rap, reggae..."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 1,
+    question: "« le R&B » — comment on le prononce en français ?",
+    answers: ["ère é bé", "ar en bé", "ère ène bé", "ар эн би"],
+    correct: 2,
+    explanation: "En français, on prononce les lettres : 'ère-ène-bé'."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 2,
+    question: "Quel est le genre de « rock » en français ?",
+    answers: ["masculin (le rock)", "féminin (la rock)", "les deux", "neutre"],
+    correct: 0,
+    explanation: "'Rock' est masculin en français : 'le rock'."
+  },
+
+  // === ТИП 4: ИСПРАВЛЕНИЕ ОШИБОК ===
+  {
+    type: "choice",
+    category: "error",
+    difficulty: 2,
+    question: "Trouve l'erreur : « J'adore la rock ! »",
+    answers: [
+      "J'adore le rock !",
+      "J'adorent la rock !",
+      "J'adore les rock !",
+      "Pas d'erreur"
+    ],
+    correct: 0,
+    explanation: "'Rock' est masculin : 'le rock', pas 'la rock'."
+  },
+  {
+    type: "choice",
+    category: "error",
+    difficulty: 2,
+    question: "Trouve l'erreur : « Ça me relaxes ! »",
+    answers: [
+      "Ça me relaxe !",
+      "Ça me relaxent !",
+      "Ça me relaxons !",
+      "Pas d'erreur"
+    ],
+    correct: 0,
+    explanation: "Avec 'ça' (3e personne du singulier), le verbe ne prend pas de 's' : 'ça me relaxe'."
+  },
+  {
+    type: "choice",
+    category: "error",
+    difficulty: 2,
+    question: "Trouve l'erreur : « Je suis fan la musique ! »",
+    answers: [
+      "Je suis fan de la musique !",
+      "Je suis fan à la musique !",
+      "Je suis fan en la musique !",
+      "Pas d'erreur"
+    ],
+    correct: 0,
+    explanation: "On dit 'fan DE quelque chose' : 'Je suis fan de la musique'."
+  },
+  {
+    type: "choice",
+    category: "error",
+    difficulty: 3,
+    question: "Trouve l'erreur : « J'ai horreur du bruit, ça m'énerve beaucoup ! »",
+    answers: [
+      "J'ai horreur de le bruit...",
+      "J'ai horreur du bruit, ça m'énerve beaucoup !",
+      "J'ai horreurs du bruit...",
+      "Pas d'erreur — la phrase est correcte"
+    ],
+    correct: 3,
+    explanation: "La phrase est correcte ! 'J'ai horreur de + le = du bruit'."
+  },
+  {
+    type: "choice",
+    category: "error",
+    difficulty: 2,
+    question: "Trouve l'erreur : « Je n'aime pas du tout cette chanson, ça me calme ! »",
+    answers: [
+      "Je n'aime pas du tout cette chanson, ça m'énerve !",
+      "Je n'aime pas du tout cette chanson, ça me relaxe !",
+      "Je n'aime pas du tout cette chanson, ça me donne de l'énergie !",
+      "Pas d'erreur"
+    ],
+    correct: 0,
+    explanation: "Si on n'aime pas une chanson, ça n'est pas logique de dire 'ça me calme'. On dirait 'ça m'énerve'."
+  },
+  {
+    type: "choice",
+    category: "error",
+    difficulty: 2,
+    question: "Trouve l'erreur : « La musique, c'est passionnantes ! »",
+    answers: [
+      "La musique, c'est passionnant !",
+      "La musique, c'est passionnante !",
+      "La musique, c'est passionnants !",
+      "Pas d'erreur"
+    ],
+    correct: 0,
+    explanation: "Après 'c'est', on utilise le masculin singulier : 'passionnant'."
+  },
+
+  // === ТИП 5: КЛАССИФИКАЦИЯ ===
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 1,
+    question: "« J'adore cette musique ! » — C'est une opinion :",
+    answers: ["Positive 😊", "Négative 😞", "Neutre 😐"],
+    correct: 0,
+    explanation: "'J'adore' exprime une opinion très positive."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 1,
+    question: "« J'ai horreur de ce style ! » — C'est une opinion :",
+    answers: ["Positive 😊", "Négative 😞", "Neutre 😐"],
+    correct: 1,
+    explanation: "'J'ai horreur de' exprime une opinion très négative."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 1,
+    question: "« Je n'aime pas beaucoup ce morceau. » — C'est une opinion :",
+    answers: ["Positive 😊", "Négative 😞", "Neutre 😐"],
+    correct: 1,
+    explanation: "'Je n'aime pas beaucoup' est une opinion négative (pas très forte)."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 1,
+    question: "« Je suis fan de ce groupe ! » — C'est une opinion :",
+    answers: ["Positive 😊", "Négative 😞", "Neutre 😐"],
+    correct: 0,
+    explanation: "'Je suis fan de' exprime une opinion très positive."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 2,
+    question: "« Je préfère le rock. » — Cette expression sert à :",
+    answers: [
+      "Dire qu'on déteste quelque chose",
+      "Exprimer une préférence",
+      "Dire qu'on s'ennuie",
+      "Donner un conseil"
+    ],
+    correct: 1,
+    explanation: "'Je préfère' exprime une préférence entre plusieurs choses."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 2,
+    question: "Quelle expression est la PLUS POSITIVE ?",
+    answers: ["J'aime bien", "J'aime", "J'aime beaucoup", "J'adore"],
+    correct: 3,
+    explanation: "'J'adore' est plus fort que 'j'aime beaucoup', 'j'aime' et 'j'aime bien'."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 2,
+    question: "Quelle expression est la PLUS NÉGATIVE ?",
+    answers: ["Je n'aime pas", "Je n'aime pas beaucoup", "Je n'aime pas du tout", "Je déteste"],
+    correct: 3,
+    explanation: "'Je déteste' est plus fort que toutes les autres formes négatives."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 2,
+    question: "« Ça me donne de l'énergie » — cet effet est :",
+    answers: ["Positif ✅", "Négatif ❌", "Neutre ➖"],
+    correct: 0,
+    explanation: "Avoir de l'énergie est un effet positif de la musique."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 2,
+    question: "« Ça me déconcentre » — cet effet est :",
+    answers: ["Positif ✅", "Négatif ❌", "Neutre ➖"],
+    correct: 1,
+    explanation: "Être déconcentré est un effet négatif (quand on fait ses devoirs par exemple)."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 2,
+    question: "« Ça m'énerve » — cet effet est :",
+    answers: ["Positif ✅", "Négatif ❌", "Neutre ➖"],
+    correct: 1,
+    explanation: "Être énervé est un effet négatif."
+  },
+
+  // === ДОПОЛНИТЕЛЬНЫЕ ЗАДАНИЯ ПОВЫШЕННОЙ СЛОЖНОСТИ ===
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 3,
+    question: "« La musique, ça ___ ! » (passionner, avec 'ça' + être)",
+    answers: ["c'est passionnant", "c'est passionnante", "c'est passionnants", "c'est passionnantes"],
+    correct: 0,
+    explanation: "Après 'c'est', adjectif au masculin singulier : 'passionnant'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 3,
+    question: "« Je ne suis ___ fan de ce chanteur. » — Quel mot manque ?",
+    answers: ["pas", "plus", "jamais", "rien"],
+    correct: 0,
+    explanation: "Négation : 'Je ne suis PAS fan de...'."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 3,
+    question: "Quel style de musique Sara adore-t-elle en PLUS du rock ?",
+    answers: ["la techno", "le rap", "la musique classique", "le reggae"],
+    correct: 2,
+    explanation: "Sara adore le rock ET la musique classique."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 3,
+    question: "Complète : « Le reggae, ça ___ relaxe. » (Alban)",
+    answers: ["me", "te", "le", "nous"],
+    correct: 0,
+    explanation: "Alban parle de lui-même : 'ça ME relaxe'."
+  },
+  {
+    type: "choice",
+    category: "preferences",
+    difficulty: 3,
+    question: "« ___ musique préférée, c'est le reggae. » (Alban)",
+    answers: ["Ma", "Mon", "Mes", "La"],
+    correct: 0,
+    explanation: "'Musique' est féminin : 'MA musique préférée'."
+  },
+  {
+    type: "choice",
+    category: "classify",
+    difficulty: 3,
+    question: "Quelle phrase exprime une PRÉFÉRENCE ?",
+    answers: [
+      "J'adore le rock !",
+      "Je préfère le rock au rap.",
+      "Je déteste le rap !",
+      "Ça m'énerve !"
+    ],
+    correct: 1,
+    explanation: "'Je préfère X à Y' exprime une préférence comparative."
+  },
+  {
+    type: "choice",
+    category: "styles",
+    difficulty: 3,
+    question: "Dans quel moment Timothée N'AIME PAS écouter de la musique ?",
+    answers: ["Quand il fait du sport", "Quand il range sa chambre", "Quand il fait ses devoirs", "Quand il mémorise les paroles"],
+    correct: 2,
+    explanation: "Timothée n'aime pas la musique quand il fait ses devoirs : ça le déconcentre."
+  },
+  {
+    type: "choice",
+    category: "ca_verbe",
+    difficulty: 3,
+    question: "« Écouter de la musique quand je fais mes devoirs, ça ___ ! »",
+    answers: ["me relaxe", "me déconcentre", "me calme", "me passionne"],
+    correct: 1,
+    explanation: "Timothée dit que la musique le déconcentre pendant les devoirs."
+  }
+];
+
+// ===== СОСТОЯНИЕ ИГРЫ =====
+let gameState = {
+  mode: 'race', // race, training, errors
+  nickname: '',
+  score: 0,
+  correct: 0,
+  wrong: 0,
+  skipped: 0,
+  streak: 0,
+  bestStreak: 0,
+  streakBonuses: { 3: false, 5: false, 10: false },
+  timeLeft: 120,
+  timer: null,
+  currentQuestions: [],
+  currentIndex: 0,
+  errors: [],
+  answered: false,
+  totalAnswered: 0,
+  playerPosition: 0,
+  soundOn: true
+};
+
+// ===== ЗАГРУЗКА/СОХРАНЕНИЕ РЕЙТИНГА =====
+function loadRating() {
+  try {
+    const data = localStorage.getItem('musicRaceRating');
+    return data ? JSON.parse(data) : [];
+  } catch(e) { return []; }
+}
+
+function saveRating(rating) {
+  try {
+    localStorage.setItem('musicRaceRating', JSON.stringify(rating));
+  } catch(e) { console.warn('Не удалось сохранить рейтинг'); }
+}
+
+function loadPersonalProgress(nickname) {
+  try {
+    const data = localStorage.getItem('musicRaceProgress_' + nickname);
+    return data ? JSON.parse(data) : null;
+  } catch(e) { return null; }
+}
+
+function savePersonalProgress(nickname, data) {
+  try {
+    localStorage.setItem('musicRaceProgress_' + nickname, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function loadErrors(nickname) {
+  try {
+    const data = localStorage.getItem('musicRaceErrors_' + nickname);
+    return data ? JSON.parse(data) : [];
+  } catch(e) { return []; }
+}
+
+function saveErrors(nickname, errors) {
+  try {
+    localStorage.setItem('musicRaceErrors_' + nickname, JSON.stringify(errors));
+  } catch(e) {}
+}
+
+// ===== УТИЛИТЫ =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+// ===== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== ФОНОВЫЕ НОТЫ =====
+function createFloatingNotes() {
+  const container = document.getElementById('musicNotes');
+  const notes = ['♪', '♫', '♬', '♩', '🎵', '🎶', '🎸', '🎹', '🎤'];
+  for (let i = 0; i < 15; i++) {
+    const note = document.createElement('div');
+    note.className = 'floating-note';
+    note.textContent = notes[Math.floor(Math.random() * notes.length)];
+    note.style.left = Math.random() * 100 + '%';
+    note.style.animationDelay = Math.random() * 15 + 's';
+    note.style.animationDuration = (10 + Math.random() * 10) + 's';
+    note.style.fontSize = (1.5 + Math.random() * 2) + 'rem';
+    container.appendChild(note);
+  }
+}
+
+// ===== ПОДГОТОВКА ЗАДАНИЙ =====
+function prepareQuestions(mode) {
+  let questions;
+  
+  if (mode === 'errors') {
+    // Режим работы над ошибками — используем сохранённые ошибки
+    questions = loadErrors(gameState.nickname).map(e => e.question);
+    if (questions.length === 0) return [];
+  } else {
+    // Перемешиваем банк заданий
+    questions = shuffle(questionBank);
+  }
+  
+  // Для каждого задания перемешиваем варианты ответов
+  return questions.map(q => {
+    const indices = q.answers.map((_, i) => i);
+    const shuffledIndices = shuffle(indices);
+    return {
+      ...q,
+      shuffledAnswers: shuffledIndices.map(i => q.answers[i]),
+      correctIndex: shuffledIndices.indexOf(q.correct),
+      original: q
+    };
+  });
+}
+
+// ===== ОТОБРАЖЕНИЕ ЗАДАНИЯ =====
+function showQuestion() {
+  if (gameState.currentIndex >= gameState.currentQuestions.length) {
+    // Если задания закончились — перемешиваем и начинаем снова
+    gameState.currentQuestions = prepareQuestions(gameState.mode);
+    gameState.currentIndex = 0;
+  }
+  
+  const q = gameState.currentQuestions[gameState.currentIndex];
+  gameState.answered = false;
+  
+  // Тип задания
+  const typeLabels = {
+    choice: '🎯 Choix multiple',
+    match: '🔗 Association',
+    fill: '✏️ Compléter',
+    error: '🔍 Correction',
+    classify: '📊 Classification'
+  };
+  document.getElementById('questionType').textContent = typeLabels[q.type] || '🎯 Задание';
+  
+  // Текст задания
+  document.getElementById('questionText').innerHTML = q.question;
+  
+  // Варианты ответов
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  
+  q.shuffledAnswers.forEach((answer, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.textContent = answer;
+    btn.onclick = () => selectAnswer(idx, btn);
+    grid.appendChild(btn);
+  });
+  
+  // Анимация появления
+  const card = document.getElementById('questionCard');
+  card.classList.remove('fade-in');
+  void card.offsetWidth;
+  card.classList.add('fade-in');
+}
+
+// ===== ВЫБОР ОТВЕТА =====
+function selectAnswer(idx, btn) {
+  if (gameState.answered) return;
+  gameState.answered = true;
+  
+  const q = gameState.currentQuestions[gameState.currentIndex];
+  const isCorrect = idx === q.correctIndex;
+  const allBtns = document.querySelectorAll('.answer-btn');
+  
+  // Блокируем все кнопки
+  allBtns.forEach(b => b.disabled = true);
+  
+  if (isCorrect) {
+    btn.classList.add('correct');
+    gameState.correct++;
+    gameState.streak++;
+    if (gameState.streak > gameState.bestStreak) {
+      gameState.bestStreak = gameState.streak;
+    }
+    
+    // Начисление баллов
+    let points = 100;
+    
+    // Бонусы за серию
+    if (gameState.streak === 3 && !gameState.streakBonuses[3]) {
+      points += 50;
+      gameState.streakBonuses[3] = true;
+      showBonus('+50 бонус за серию 3! 🔥');
+    } else if (gameState.streak === 5 && !gameState.streakBonuses[5]) {
+      points += 100;
+      gameState.streakBonuses[5] = true;
+      showBonus('+100 бонус за серию 5! 🔥🔥');
+    } else if (gameState.streak === 10 && !gameState.streakBonuses[10]) {
+      points += 200;
+      gameState.streakBonuses[10] = true;
+      showBonus('+200 бонус за серию 10! 🔥🔥🔥');
+    }
+    
+    gameState.score += points;
+    showBonus(`+${points} ✓`);
+    
+    // Продвижение ноты
+    gameState.playerPosition = Math.min(100, gameState.playerPosition + 3);
+    updatePlayerPosition();
+    
+    // Звук
+    if (gameState.soundOn) playSound('correct');
+    
+  } else {
+    btn.classList.add('wrong');
+    // Показываем правильный ответ
+    allBtns[q.correctIndex].classList.add('correct');
+    gameState.wrong++;
+    gameState.streak = 0;
+    gameState.streakBonuses = { 3: false, 5: false, 10: false };
+    
+    // Сохраняем ошибку
+    gameState.errors.push({
+      question: q.original,
+      userAnswer: q.shuffledAnswers[idx],
+      correctAnswer: q.shuffledAnswers[q.correctIndex],
+      timestamp: Date.now()
+    });
+    
+    // Показываем объяснение
+    setTimeout(() => {
+      if (q.original.explanation) {
+        showExplanation(q.original.explanation);
+      }
+    }, 500);
+    
+    if (gameState.soundOn) playSound('wrong');
+  }
+  
+  gameState.totalAnswered++;
+  updateStats();
+  
+  // Следующее задание через задержку
+  setTimeout(() => {
+    gameState.currentIndex++;
+    showQuestion();
+  }, isCorrect ? 800 : 2000);
+}
+
+// ===== ПРОПУСК ЗАДАНИЯ =====
+function skipQuestion() {
+  if (gameState.answered) return;
+  gameState.answered = true;
+  gameState.skipped++;
+  gameState.streak = 0;
+  gameState.streakBonuses = { 3: false, 5: false, 10: false };
+  gameState.totalAnswered++;
+  
+  const q = gameState.currentQuestions[gameState.currentIndex];
+  gameState.errors.push({
+    question: q.original,
+    userAnswer: '(пропущено)',
+    correctAnswer: q.shuffledAnswers[q.correctIndex],
+    timestamp: Date.now(),
+    skipped: true
+  });
+  
+  updateStats();
+  gameState.currentIndex++;
+  showQuestion();
+}
+
+// ===== ОБНОВЛЕНИЕ СТАТИСТИКИ =====
+function updateStats() {
+  document.getElementById('scoreDisplay').textContent = gameState.score;
+  document.getElementById('correctDisplay').textContent = gameState.correct;
+  document.getElementById('streakDisplay').textContent = gameState.streak;
+}
+
+function updatePlayerPosition() {
+  const note = document.getElementById('playerNote');
+  const fill = document.getElementById('progressFill');
+  const trackWidth = document.querySelector('.track').offsetWidth - 80;
+  const leftPos = 10 + (gameState.playerPosition / 100) * trackWidth;
+  note.style.left = leftPos + 'px';
+  fill.style.width = gameState.playerPosition + '%';
+  
+  if (gameState.streak >= 3) {
+    note.classList.add('boost');
+    setTimeout(() => note.classList.remove('boost'), 500);
+  }
+}
+
+// ===== БОНУСЫ И ОБЪЯСНЕНИЯ =====
+function showBonus(text) {
+  const bonus = document.createElement('div');
+  bonus.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#ffd54f,#ffb300);color:#5d4037;padding:15px 30px;border-radius:15px;font-weight:900;font-size:1.3rem;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,0.3);animation:fadeIn 0.3s ease;';
+  bonus.textContent = text;
+  document.body.appendChild(bonus);
+  setTimeout(() => {
+    bonus.style.opacity = '0';
+    bonus.style.transition = 'opacity 0.5s';
+    setTimeout(() => bonus.remove(), 500);
+  }, 1200);
+}
+
+function showExplanation(text) {
+  const expl = document.createElement('div');
+  expl.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:white;color:#2d1b4e;padding:15px 25px;border-radius:15px;font-size:0.95rem;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,0.3);max-width:90%;text-align:center;border-left:5px solid #9c27b0;';
+  expl.innerHTML = '<b>💡 Пояснение:</b> ' + text;
+  document.body.appendChild(expl);
+  setTimeout(() => {
+    expl.style.opacity = '0';
+    expl.style.transition = 'opacity 0.5s';
+    setTimeout(() => expl.remove(), 500);
+  }, 3000);
+}
+
+// ===== ТАЙМЕР =====
+function startTimer() {
+  gameState.timeLeft = 120; // 2 минуты
+  updateTimerDisplay();
+  
+  gameState.timer = setInterval(() => {
+    gameState.timeLeft--;
+    updateTimerDisplay();
+    
+    if (gameState.timeLeft <= 10) {
+      document.getElementById('timerDisplay').style.color = '#e53935';
+      document.getElementById('timerDisplay').style.animation = 'shake 0.5s ease';
+    }
+    
+    if (gameState.timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  document.getElementById('timerDisplay').textContent = formatTime(gameState.timeLeft);
+}
+
+// ===== ЗВУКИ (через Web Audio API) =====
+let audioCtx = null;
+
+function getAudioContext() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e) { return null; }
+  }
+  return audioCtx;
+}
+
+function playSound(type) {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  
+  if (type === 'correct') {
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); // E5
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } else if (type === 'wrong') {
+    osc.frequency.setValueAtTime(200, ctx.currentTime);
+    osc.frequency.setValueAtTime(150, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.3);
+  } else if (type === 'countdown') {
+    osc.frequency.setValueAtTime(440, ctx.currentTime);
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.2);
+  } else if (type === 'start') {
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+    osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.4);
+  }
+}
+
+// ===== НАЧАЛО ИГРЫ =====
+function startGame() {
+  const nickname = document.getElementById('nicknameInput').value.trim();
+  if (!nickname) {
+    alert('Введи свой игровой псевдоним!');
+    return;
+  }
+  
+  gameState.nickname = nickname;
+  gameState.score = 0;
+  gameState.correct = 0;
+  gameState.wrong = 0;
+  gameState.skipped = 0;
+  gameState.streak = 0;
+  gameState.bestStreak = 0;
+  gameState.streakBonuses = { 3: false, 5: false, 10: false };
+  gameState.errors = [];
+  gameState.totalAnswered = 0;
+  gameState.playerPosition = 0;
+  gameState.currentIndex = 0;
+  
+  // Подготовка заданий
+  gameState.currentQuestions = prepareQuestions(gameState.mode);
+  
+  if (gameState.mode === 'errors' && gameState.currentQuestions.length === 0) {
+    alert('У тебя пока нет ошибок для разбора! Сыграй сначала в гонку.');
+    return;
+  }
+  
+  // Обратный отсчёт
+  showScreen('countdownScreen');
+  let count = 3;
+  const countEl = document.getElementById('countdownNumber');
+  countEl.textContent = count;
+  if (gameState.soundOn) playSound('countdown');
+  
+  const countInterval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      countEl.textContent = count;
+      countEl.style.animation = 'none';
+      void countEl.offsetWidth;
+      countEl.style.animation = 'countPop 0.8s ease';
+      if (gameState.soundOn) playSound('countdown');
+    } else if (count === 0) {
+      countEl.textContent = 'СТАРТ!';
+      countEl.style.animation = 'none';
+      void countEl.offsetWidth;
+      countEl.style.animation = 'countPop 0.8s ease';
+      if (gameState.soundOn) playSound('start');
+    } else {
+      clearInterval(countInterval);
+      showScreen('gameScreen');
+      updatePlayerPosition();
+      showQuestion();
+      if (gameState.mode === 'race') {
+        startTimer();
+      } else {
+        document.getElementById('timerDisplay').textContent = '∞';
+      }
+    }
+  }, 1000);
+}
+
+// ===== КОНЕЦ ИГРЫ =====
+function endGame() {
+  clearInterval(gameState.timer);
+  
+  // Сохраняем ошибки
+  if (gameState.errors.length > 0) {
+    const existingErrors = loadErrors(gameState.nickname);
+    const newErrors = [...existingErrors, ...gameState.errors];
+    // Ограничиваем количество сохранённых ошибок
+    saveErrors(gameState.nickname, newErrors.slice(-50));
+  }
+  
+  // Расчёт точности
+  const answered = gameState.correct + gameState.wrong;
+  const accuracy = answered > 0 ? Math.round((gameState.correct / answered) * 100) : 0;
+  
+  // Определение места в рейтинге
+  const rating = loadRating();
+  const newEntry = {
+    nickname: gameState.nickname,
+    score: gameState.score,
+    correct: gameState.correct,
+    total: gameState.totalAnswered,
+    accuracy: accuracy,
+    bestStreak: gameState.bestStreak,
+    date: new Date().toISOString()
+  };
+  
+  // Обновляем рейтинг (лучший результат игрока)
+  const existingIdx = rating.findIndex(e => e.nickname.toLowerCase() === gameState.nickname.toLowerCase());
+  if (existingIdx >= 0) {
+    if (rating[existingIdx].score < gameState.score) {
+      rating[existingIdx] = newEntry;
+    }
+  } else {
+    rating.push(newEntry);
+  }
+  
+  // Сортировка
+  rating.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+    return b.correct - a.correct;
+  });
+  
+  saveRating(rating);
+  
+  const place = rating.findIndex(e => e.nickname.toLowerCase() === gameState.nickname.toLowerCase()) + 1;
+  
+  // Личный прогресс
+  const progress = loadPersonalProgress(gameState.nickname);
+  let isNewRecord = false;
+  if (progress) {
+    if (gameState.score > progress.bestScore) {
+      isNewRecord = true;
+    }
+    savePersonalProgress(gameState.nickname, {
+      bestScore: Math.max(progress.bestScore, gameState.score),
+      lastScore: gameState.score,
+      playCount: progress.playCount + 1,
+      bestAccuracy: Math.max(progress.bestAccuracy, accuracy),
+      bestStreak: Math.max(progress.bestStreak, gameState.bestStreak)
+    });
+  } else {
+    isNewRecord = true;
+    savePersonalProgress(gameState.nickname, {
+      bestScore: gameState.score,
+      lastScore: gameState.score,
+      playCount: 1,
+      bestAccuracy: accuracy,
+      bestStreak: gameState.bestStreak
+    });
+  }
+  
+  // Отображение результата
+  document.getElementById('finalScore').textContent = gameState.score;
+  document.getElementById('finalTotal').textContent = gameState.totalAnswered;
+  document.getElementById('finalCorrect').textContent = gameState.correct;
+  document.getElementById('finalWrong').textContent = gameState.wrong;
+  document.getElementById('finalSkipped').textContent = gameState.skipped;
+  document.getElementById('finalAccuracy').textContent = accuracy + '%';
+  document.getElementById('finalStreak').textContent = gameState.bestStreak;
+  document.getElementById('finalPlace').textContent = place + ' / ' + rating.length;
+  
+  if (isNewRecord && gameState.mode === 'race') {
+    document.getElementById('newRecord').classList.remove('hidden');
+    createConfetti();
+  } else {
+    document.getElementById('newRecord').classList.add('hidden');
+  }
+  
+  showScreen('resultScreen');
+}
+
+// ===== КОНФЕТТИ =====
+function createConfetti() {
+  const colors = ['#e91e63', '#9c27b0', '#673ab7', '#ffd54f', '#66bb6a', '#42a5f5'];
+  for (let i = 0; i < 50; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 2 + 's';
+    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+    document.body.appendChild(confetti);
+    setTimeout(() => confetti.remove(), 4000);
+  }
+}
+
+// ===== РЕЙТИНГ =====
+function showRating() {
+  const rating = loadRating();
+  const content = document.getElementById('ratingContent');
+  
+  if (rating.length === 0) {
+    content.innerHTML = '<p style="text-align:center;padding:30px;color:#6a1b9a;">Рейтинг пока пуст. Сыграй первую гонку!</p>';
+  } else {
+    let html = '<table class="rating-table"><thead><tr><th>Место</th><th>Игрок</th><th>Баллы</th><th>Точность</th><th>Серия</th></tr></thead><tbody>';
+    
+    rating.forEach((entry, idx) => {
+      const place = idx + 1;
+      const medal = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : place;
+      const topClass = place <= 3 ? `top-${place}` : '';
+      const currentClass = entry.nickname.toLowerCase() === gameState.nickname.toLowerCase() ? 'current-player' : '';
+      
+      html += `<tr class="${topClass} ${currentClass}">
+        <td><span class="medal">${medal}</span></td>
+        <td>${entry.nickname}</td>
+        <td><b>${entry.score}</b></td>
+        <td>${entry.accuracy}%</td>
+        <td>🔥 ${entry.bestStreak}</td>
+      </tr>`;
+    });
+    
+    html += '</tbody></table>';
+    content.innerHTML = html;
+  }
+  
+  showScreen('ratingScreen');
+}
+
+// ===== РАБОТА НАД ОШИБКАМИ =====
+function showErrors() {
+  const errors = loadErrors(gameState.nickname);
+  const content = document.getElementById('errorsContent');
+  
+  if (errors.length === 0) {
+    content.innerHTML = '<p style="text-align:center;padding:30px;color:#6a1b9a;">Отлично! У тебя нет ошибок. Сыграй ещё раз!</p>';
+  } else {
+    let html = `<p style="margin-bottom:15px;color:#6a1b9a;"><b>Всего ошибок:</b> ${errors.length}</p>`;
+    
+    // Группировка по категориям
+    const byCategory = {};
+    errors.forEach(e => {
+      const cat = e.question.category;
+      if (!byCategory[cat]) byCategory[cat] = 0;
+      byCategory[cat]++;
+    });
+    
+    const catNames = {
+      preferences: 'Выражения предпочтений',
+      ca_verbe: 'Конструкция «ça + глагол»',
+      styles: 'Названия музыкальных стилей',
+      error: 'Исправление ошибок',
+      classify: 'Классификация'
+    };
+    
+    html += '<div style="background:#f3e5f5;border-radius:10px;padding:15px;margin-bottom:20px;">';
+    html += '<b>📊 Стоит потренировать:</b><ul style="margin-left:20px;margin-top:10px;">';
+    for (const cat in byCategory) {
+      html += `<li>${catNames[cat] || cat}: ${byCategory[cat]} ошиб.</li>`;
+    }
+    html += '</ul></div>';
+    
+    // Последние 10 ошибок
+    const recentErrors = errors.slice(-10).reverse();
+    recentErrors.forEach((e, idx) => {
+      html += `<div class="error-item">
+        <div class="error-question">${idx + 1}. ${e.question.question}</div>
+        <div><span class="error-your-answer">Твой ответ: ${e.userAnswer}</span></div>
+        <div><span class="error-correct">✓ Правильно: ${e.correctAnswer}</span></div>
+        ${e.question.explanation ? `<div class="error-explanation">💡 ${e.question.explanation}</div>` : ''}
+      </div>`;
+    });
+    
+    content.innerHTML = html;
+  }
+  
+  showScreen('errorsScreen');
+}
+
+// ===== ОЧИСТКА РЕЙТИНГА =====
+function clearRating() {
+  if (confirm('Очистить весь рейтинг? Это действие нельзя отменить.')) {
+    localStorage.removeItem('musicRaceRating');
+    showRating();
+  }
+}
+
+// ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+document.addEventListener('DOMContentLoaded', () => {
+  createFloatingNotes();
+  
+  // Выбор режима
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      gameState.mode = btn.dataset.mode;
+      
+      const startBtn = document.getElementById('startBtn');
+      if (gameState.mode === 'race') startBtn.textContent = '▶ Начать гонку';
+      else if (gameState.mode === 'training') startBtn.textContent = '🎓 Начать тренировку';
+      else if (gameState.mode === 'errors') startBtn.textContent = '🔍 Работа над ошибками';
+    });
+  });
+  
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('ratingBtn').addEventListener('click', showRating);
+  document.getElementById('backToMenuBtn').addEventListener('click', () => showScreen('startScreen'));
+  document.getElementById('toMenuBtn').addEventListener('click', () => showScreen('startScreen'));
+  document.getElementById('viewRatingBtn').addEventListener('click', showRating);
+  document.getElementById('playAgainBtn').addEventListener('click', () => {
+    showScreen('startScreen');
+    setTimeout(startGame, 100);
+  });
+  document.getElementById('workErrorsBtn').addEventListener('click', () => {
+    gameState.mode = 'errors';
+    showErrors();
+  });
+  document.getElementById('backFromErrorsBtn').addEventListener('click', () => showScreen('startScreen'));
+  document.getElementById('helpBtn').addEventListener('click', () => document.getElementById('helpModal').classList.add('active'));
+  document.getElementById('closeHelpBtn').addEventListener('click', () => document.getElementById('helpModal').classList.remove('active'));
+  document.getElementById('clearRatingBtn').addEventListener('click', clearRating);
+  document.getElementById('skipBtn').addEventListener('click', skipQuestion);
+  
+  // Звук
+  document.getElementById('soundToggle').addEventListener('click', () => {
+    gameState.soundOn = !gameState.soundOn;
+    document.getElementById('soundToggle').textContent = gameState.soundOn ? '🔊' : '🔇';
+  });
+  
+  // Закрытие модалки по клику вне
+  document.getElementById('helpModal').addEventListener('click', (e) => {
+    if (e.target.id === 'helpModal') {
+      document.getElementById('helpModal').classList.remove('active');
+    }
+  });
+  
+  // Enter для начала
+  document.getElementById('nicknameInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') startGame();
+  });
+});
+</script>
+</body>
+</html>
